@@ -143,8 +143,13 @@ function tryPickup() {
     const reach = p.role === 'GK' ? (p.team === 'red' ? 27 : 19) : 15;
     if (d < reach) {
       if (p.role === 'GK' && b.lastTouch !== p.team && Math.hypot(b.vx, b.vy) > 300) {
-        // Keeper parries a hard shot: ball deflects away, crowd reacts.
-        kickBall(b, p.teamDir * 430, (Math.random() - 0.5) * 420, 0.2);
+        // Keeper parries a hard shot: usually away, sometimes behind for a corner.
+        if (Math.random() < 0.35) {
+          const cornerY = b.y < PITCH.y + PITCH.h / 2 ? PITCH.y + 30 : PITCH.y + PITCH.h - 30;
+          kickBall(b, -p.teamDir * 400, (cornerY - b.y) * 2.4, 0.3);
+        } else {
+          kickBall(b, p.teamDir * 430, (Math.random() - 0.5) * 420, 0.2);
+        }
         b.lastTouch = p.team; b.parryGrace = 0.6;
         crowdReact(state.crowd, 'chance');
         setCommentary(state.crowd, `Saved by ${p.name}! What a stop!`);
